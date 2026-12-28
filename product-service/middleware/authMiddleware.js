@@ -17,8 +17,10 @@ const authenticateToken = async (req, res, next) => {
         }
 
         // Gọi Auth Service (Bài 2) để xác thực
+        const authServiceUrl = (process.env.AUTH_SERVICE_URL || 'http://localhost:3000').replace(/\/$/, '');
+
         const response = await fetch(
-            `${process.env.AUTH_SERVICE_URL}/api/auth`,
+            `${authServiceUrl}/api/auth`,
             {
                 method: 'GET',
                 headers: {

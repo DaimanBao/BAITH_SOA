@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý bán hàng</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>Quản lý bán hàng</h1>
+
+        <div class="auth-box">
+            <form id="login-form" class="login-form">
+                <input id="login-username" placeholder="Tên đăng nhập" value="admin" required>
+                <input id="login-password" type="password" placeholder="Mật khẩu" value="123456" required>
+                <button type="submit">Đăng nhập</button>
+            </form>
+            <div id="user-info" class="user-info hidden">
+                <span id="user-name"></span>
+                <button id="logout-btn" type="button" class="secondary">Đăng xuất</button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+        <button data-tab="products" class="active">Sản phẩm</button>
+        <button data-tab="orders">Đơn hàng</button>
+        <button data-tab="flow">Mua hàng</button>
+        <button data-tab="reports">Báo cáo</button>
+    </nav>
+
+    <main>
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- Sản phẩm -->
+        <section id="tab-products" class="tab-panel active">
+            <div class="card">
+                <h2>Sản phẩm</h2>
+
+                <form id="product-form" class="form-grid">
+                    <input type="hidden" id="product-id">
+                    <input id="product-name" placeholder="Tên sản phẩm" required>
+                    <input id="product-description" placeholder="Mô tả">
+                    <input id="product-price" type="number" min="0" step="0.01" placeholder="Giá" required>
+                    <input id="product-quantity" type="number" min="0" step="1" placeholder="Số lượng" required>
+                    <div class="form-actions">
+                        <button type="submit" id="product-submit">Thêm</button>
+                        <button type="button" id="product-cancel" class="secondary hidden">Hủy</button>
+                    </div>
+                </form>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tên</th>
+                                <th>Mô tả</th>
+                                <th>Giá</th>
+                                <th>Tồn kho</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Đơn hàng -->
+        <section id="tab-orders" class="tab-panel">
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Đơn hàng</h2>
+
+                    <form id="order-form" class="form-grid">
+                        <input id="order-customer-name" placeholder="Tên khách hàng" required>
+                        <input id="order-customer-email" type="email" placeholder="Email" required>
+                        <button type="submit">Tạo đơn</button>
+                    </form>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Khách hàng</th>
+                                    <th>Email</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Chi tiết đơn</h2>
+                    <div id="order-detail" class="muted">Chọn một đơn hàng để xem chi tiết.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mua hàng -->
+        <section id="tab-flow" class="tab-panel">
+            <div class="card">
+                <h2>Mua hàng</h2>
+                <p class="muted">Chọn sản phẩm, nhập thông tin khách hàng rồi bấm Mua hàng.</p>
+
+                <form id="flow-form" class="form-grid">
+                    <select id="flow-product" required></select>
+                    <input id="flow-quantity" type="number" min="1" step="1" value="1" placeholder="Số lượng" required>
+                    <input id="flow-customer-name" placeholder="Tên khách hàng" required>
+                    <input id="flow-customer-email" type="email" placeholder="Email" required>
+                    <input id="flow-cost" type="number" min="0" step="0.01" placeholder="Giá nhập" required>
+                    <label class="checkbox">
+                        <input type="checkbox" id="flow-complete" checked>
+                        Đánh dấu hoàn thành
+                    </label>
+                    <button type="submit">Mua hàng</button>
+                </form>
+
+                <pre id="flow-log" class="log"></pre>
+            </div>
+        </section>
+
+        <!-- Báo cáo -->
+        <section id="tab-reports" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Báo cáo</h2>
+                    <button id="reports-refresh" class="secondary">Tải lại</button>
+                </div>
+
+                <div class="stats" id="report-stats"></div>
+
+                <h3>Báo cáo đơn hàng</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Đơn hàng</th>
+                                <th>Doanh thu</th>
+                                <th>Chi phí</th>
+                                <th>Lợi nhuận</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="order-reports-body"></tbody>
+                    </table>
+                </div>
+                <div id="order-report-detail" class="detail-box muted hidden"></div>
+
+                <h3>Báo cáo sản phẩm</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Báo cáo</th>
+                                <th>Sản phẩm</th>
+                                <th>Đã bán</th>
+                                <th>Doanh thu</th>
+                                <th>Chi phí</th>
+                                <th>Lợi nhuận</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="product-reports-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
