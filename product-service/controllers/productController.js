@@ -90,11 +90,10 @@ const createProduct = async (req, res) => {
     }
 };
 
-// PUT /products/:id - Cập nhật sản phẩm
+// PUT /products/:id - Cập nhật sản phẩm (hỗ trợ cập nhật từng phần)
 const updateProduct = async (req, res) => {
     try {
         const { id } = req.params;
-        const { name, description, price, quantity } = req.body;
 
         if (!/^[1-9]\d*$/.test(id)) {
             return res.status(400).json({
@@ -102,16 +101,36 @@ const updateProduct = async (req, res) => {
             });
         }
 
+        const existing = await pool.query(
+            'SELECT * FROM products WHERE id = $1',
+            [id]
+        );
+
+        if (existing.rows.length === 0) {
+            return res.status(404).json({
+                message: 'Không tìm thấy sản phẩm'
+            });
+        }
+
+        const current = existing.rows[0];
+        const { name, description, price, quantity } = req.body;
+
+        const nextName = name === undefined ? current.name : name;
+        const nextDescription = description === undefined ? current.description : description;
+        const nextPrice = price === undefined ? Number(current.price) : price;
+        const nextQuantity = quantity === undefined ? current.quantity : quantity;
+
         if (
-            typeof name !== 'string' ||
-            !name.trim() ||
-            name.length > 255 ||
-            typeof price !== 'number' ||
-            !Number.isFinite(price) ||
-            price < 0 ||
-            typeof quantity !== 'number' ||
-            !Number.isSafeInteger(quantity) ||
-            quantity < 0
+            typeof nextName !== 'string' ||
+            !nextName.trim() ||
+            nextName.length > 255 ||
+            typeof nextPrice !== 'number' ||
+            !Number.isFinite(nextPrice) ||
+            nextPrice < 0 ||
+            typeof nextQuantity !== 'number' ||
+            !Number.isSafeInteger(nextQuantity) ||
+            nextQuantity < 0 ||
+            (nextDescription !== null && typeof nextDescription !== 'string')
         ) {
             return res.status(400).json({
                 message: 'Thông tin sản phẩm không hợp lệ'
@@ -127,14 +146,8 @@ const updateProduct = async (req, res) => {
                  updated_at = CURRENT_TIMESTAMP
              WHERE id = $5
              RETURNING *`,
-            [name.trim(), description ?? null, price, quantity, id]
+            [nextName.trim(), nextDescription ?? null, nextPrice, nextQuantity, id]
         );
-
-        if (result.rows.length === 0) {
-            return res.status(404).json({
-                message: 'Không tìm thấy sản phẩm'
-            });
-        }
 
         res.status(200).json({
             message: 'Cập nhật sản phẩm thành công',
